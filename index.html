@@ -12,7 +12,7 @@
     .masthead{background:var(--color-1);position:relative;overflow:hidden;border-bottom:4px solid var(--rnblue)}
     .masthead:after{content:"";position:absolute;right:-80px;bottom:-145px;width:340px;height:340px;border:42px solid rgba(12,45,77,.08);border-radius:50%}
     .card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 20px rgba(18,47,70,.06)}
-    .field{width:100%;border:1px solid #bccbd4;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit}
+    .field{width:100%;border:1px solid #bccbd4;border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
     .field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,116,167,.13);outline:0}
     button{transition:transform .15s ease,filter .15s ease}button:hover:not(:disabled){filter:brightness(.97)}button:active:not(:disabled){transform:translateY(1px)}
     button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(12,45,77,.62);outline-offset:2px}
@@ -338,6 +338,7 @@
     </section>
 
     <div class="grid items-start gap-6 xl:grid-cols-[1.12fr_.88fr]">
+     <!-- COLUMNA IZQUIERDA: CALENDARIO MENSUAL -->
      <section class="canva-panel card calendar-panel-green reveal p-4 sm:p-6" aria-labelledby="calendar-heading">
       <div class="mb-5 flex items-center justify-between gap-3">
        <div>
@@ -375,20 +376,49 @@
       </div>
      </section>
 
-     <aside class="space-y-5">
-      <section class="canva-panel card reveal p-4 sm:p-6" aria-labelledby="leyenda-heading" style="background: rgb(255, 255, 255);">
-       <p class="canva-text text-xs font-bold uppercase tracking-widest" style="color: rgb(23, 116, 167);">Referencias</p>
-       <h2 id="leyenda-heading" class="canva-text mt-1 font-bold" style="color: rgb(19, 38, 59); font-size: 20px;">Código de Colores</h2>
-       <div id="leyenda-colores" class="mt-4 flex flex-wrap gap-1.5"></div>
+     <!-- COLUMNA DERECHA REORDENADA Y COMPACTA -->
+     <aside class="space-y-4">
+      <!-- 1. PRÓXIMOS DÍAS (ARRIBA DE TODO, ARRANCA PLEGADO) -->
+      <section class="canva-panel card proximos-card-highlight reveal p-4 sm:p-5" aria-labelledby="proximos-heading">
+       <details class="group">
+        <summary class="flex cursor-pointer items-center justify-between list-none select-none gap-3">
+         <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0063BE] text-white shadow-sm">
+           <i data-lucide="calendar-clock" class="h-5 w-5"></i>
+          </div>
+          <div class="min-w-0">
+           <div class="flex items-center gap-2">
+            <span class="proximos-live-dot"></span>
+            <p class="canva-text text-[11px] font-extrabold uppercase tracking-widest text-[#0063BE]">Vista rápida · 5 días</p>
+           </div>
+           <h2 id="proximos-heading" class="canva-text mt-0.5 font-extrabold text-lg text-slate-900">Próximos días</h2>
+          </div>
+         </div>
+         <div class="flex items-center gap-2 flex-shrink-0">
+          <span id="proximos-total-badge" class="rounded-full bg-[#0063BE] px-2.5 py-1 text-xs font-extrabold text-white shadow-xs">0</span>
+          <span class="rounded-full bg-sky-100 p-2 text-[#0063BE] transition group-open:rotate-180">
+           <i data-lucide="chevron-down" class="h-4 w-4"></i>
+          </span>
+         </div>
+        </summary>
+        <div id="proximos-dias-list" class="mt-3.5 space-y-2.5 pt-3 border-t border-sky-200/80"></div>
+       </details>
       </section>
 
-      <!-- PANEL DE REPORTES A MEDIDA CON DAEBOT ANIMADO (ARRANCA PLEGADO) -->
-      <section class="canva-panel card reveal p-4 sm:p-6 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-xl" style="border: none;">
+      <!-- 2. CÓDIGO DE COLORES (REFERENCIAS VISUALES DEL CALENDARIO) -->
+      <section class="canva-panel card reveal p-4 sm:p-5" aria-labelledby="leyenda-heading" style="background: rgb(255, 255, 255);">
+       <p class="canva-text text-[11px] font-bold uppercase tracking-widest" style="color: rgb(23, 116, 167);">Referencias</p>
+       <h2 id="leyenda-heading" class="canva-text mt-0.5 font-bold" style="color: rgb(19, 38, 59); font-size: 18px;">Código de Colores</h2>
+       <div id="leyenda-colores" class="mt-3 flex flex-wrap gap-1.5"></div>
+      </section>
+
+      <!-- 3. PANEL DE REPORTES A MEDIDA CON DAEBOT ANIMADO (ARRANCA PLEGADO) -->
+      <section class="canva-panel card reveal p-4 sm:p-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-xl" style="border: none;">
        <details class="group">
-        <summary class="flex cursor-pointer items-center justify-between list-none select-none pb-1 gap-3">
+        <summary class="flex cursor-pointer items-center justify-between list-none select-none gap-3">
          <div class="flex items-center gap-3 min-w-0">
            <!-- DAEBot SVG Animado -->
-           <div class="w-14 h-16 flex-shrink-0 daebot-float drop-shadow-lg">
+           <div class="w-12 h-14 flex-shrink-0 daebot-float drop-shadow-lg">
              <svg viewBox="0 0 160 190" class="w-full h-full overflow-visible">
                <defs>
                  <linearGradient id="botWhiteGrad" x1="0" y1="0" x2="0" y2="1">
@@ -474,12 +504,12 @@
            </div>
 
            <div class="min-w-0">
-             <span class="inline-block text-[11px] font-extrabold tracking-wide bg-[#39C937] text-slate-950 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">
+             <span class="inline-block text-[10.5px] font-extrabold tracking-wide bg-[#39C937] text-slate-950 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">
                ¡Pedile a DAEBot tu reporte a medida!
              </span>
              <div class="flex items-center gap-1.5">
                <i data-lucide="sliders" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
-               <h3 class="text-base font-bold text-white leading-tight">Panel de Reportes a Medida</h3>
+               <h3 class="text-sm sm:text-base font-bold text-white leading-tight">Panel de Reportes a Medida</h3>
              </div>
            </div>
          </div>
@@ -525,51 +555,24 @@
        </details>
       </section>
 
-      <!-- PRÓXIMOS DÍAS (ARRANCA PLEGADO) -->
-      <section class="canva-panel card proximos-card-highlight reveal p-4 sm:p-6" aria-labelledby="proximos-heading">
-       <details class="group">
-        <summary class="flex cursor-pointer items-center justify-between list-none select-none gap-3">
-         <div class="flex items-center gap-3 min-w-0">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0063BE] text-white shadow-sm">
-           <i data-lucide="calendar-clock" class="h-5 w-5"></i>
-          </div>
-          <div class="min-w-0">
-           <div class="flex items-center gap-2">
-            <span class="proximos-live-dot"></span>
-            <p class="canva-text text-[11px] font-extrabold uppercase tracking-widest text-[#0063BE]">Vista rápida · 5 días</p>
-           </div>
-           <h2 id="proximos-heading" class="canva-text mt-0.5 font-extrabold text-lg text-slate-900">Próximos días</h2>
-          </div>
-         </div>
-         <div class="flex items-center gap-2 flex-shrink-0">
-          <span id="proximos-total-badge" class="rounded-full bg-[#0063BE] px-2.5 py-1 text-xs font-extrabold text-white shadow-xs">0</span>
-          <span class="rounded-full bg-sky-100 p-2 text-[#0063BE] transition group-open:rotate-180">
-           <i data-lucide="chevron-down" class="h-4 w-4"></i>
-          </span>
-         </div>
-        </summary>
-        <div id="proximos-dias-list" class="mt-4 space-y-3 pt-3 border-t border-sky-200/80"></div>
-       </details>
-      </section>
-
-      <!-- BUSCAR Y FILTRAR -->
-      <section class="canva-panel card reveal p-4 sm:p-6" aria-labelledby="filters-heading" style="background: rgb(255, 255, 255);">
+      <!-- 4. BUSCAR Y FILTRAR -->
+      <section class="canva-panel card reveal p-4 sm:p-5" aria-labelledby="filters-heading" style="background: rgb(255, 255, 255);">
        <div class="flex items-center justify-between gap-2">
          <div>
-           <p class="canva-text text-xs font-bold uppercase tracking-widest" style="color: rgb(23, 116, 167);">Consulta rápida</p>
-           <h2 id="filters-heading" class="canva-text mt-1 font-bold" style="color: rgb(19, 38, 59); font-size: 22px;">Buscar y filtrar</h2>
+           <p class="canva-text text-[11px] font-bold uppercase tracking-widest" style="color: rgb(23, 116, 167);">Consulta rápida</p>
+           <h2 id="filters-heading" class="canva-text mt-0.5 font-bold" style="color: rgb(19, 38, 59); font-size: 19px;">Buscar y filtrar</h2>
          </div>
          <button id="clear-filters" type="button" class="text-xs font-bold text-sky-700 hover:underline bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-100">Restablecer</button>
        </div>
-       <div class="mt-4 space-y-3">
-        <div><label class="canva-text mb-1 block text-sm font-semibold" for="search-input" style="color: rgb(39, 67, 87);">Buscar actividad</label> <input id="search-input" class="field" type="search" placeholder="Escribí para buscar en todo..."></div>
-        <div><label class="canva-text mb-1 block text-sm font-semibold" for="category-filter" style="color: rgb(39, 67, 87);">Categoría</label> <select id="category-filter" class="field"></select></div>
-        <div><label class="canva-text mb-1 block text-sm font-semibold" for="location-input" style="color: rgb(39, 67, 87);">Localidad (Búsqueda libre)</label> <input id="location-input" class="field" type="search" placeholder="Ej: Viedma, Bariloche..."></div>
+       <div class="mt-3 space-y-2.5">
+        <div><label class="canva-text mb-1 block text-xs font-semibold" for="search-input" style="color: rgb(39, 67, 87);">Buscar actividad</label> <input id="search-input" class="field" type="search" placeholder="Escribí para buscar en todo..."></div>
+        <div><label class="canva-text mb-1 block text-xs font-semibold" for="category-filter" style="color: rgb(39, 67, 87);">Categoría</label> <select id="category-filter" class="field"></select></div>
+        <div><label class="canva-text mb-1 block text-xs font-semibold" for="location-input" style="color: rgb(39, 67, 87);">Localidad (Búsqueda libre)</label> <input id="location-input" class="field" type="search" placeholder="Ej: Viedma, Bariloche..."></div>
        </div>
       </section>
 
-      <!-- LISTADO DE ACTIVIDADES (ARRANCA PLEGADO) -->
-      <section class="canva-panel card reveal px-4 py-3" aria-labelledby="list-heading" style="background: rgb(255, 255, 255);">
+      <!-- 5. LISTADO DE ACTIVIDADES (ARRANCA PLEGADO) -->
+      <section class="canva-panel card reveal px-4 py-3.5" aria-labelledby="list-heading" style="background: rgb(255, 255, 255);">
        <details class="group">
         <summary class="flex cursor-pointer items-center justify-between list-none select-none gap-2">
          <div class="min-w-0">
@@ -713,10 +716,48 @@
       return p.end >= hoyIso;
     };
 
-    async function cargarDesdeSupabase() {
-      const { data, error } = await supabaseClient.from('registros_agenda').select('*');
+    const CACHE_KEY_AGENDA = 'agenda_rn_registros_v1';
+    const CACHE_KEY_PENDIENTES = 'agenda_rn_pendientes_v1';
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+
+    function leerCache(key) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.ts > CACHE_TTL_MS) {
+          sessionStorage.removeItem(key);
+          return null;
+        }
+        return parsed.data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function guardarCache(key, data) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+      } catch (e) {}
+    }
+
+    async function cargarDesdeSupabase(forzar = false) {
+      if (!forzar) {
+        const cached = leerCache(CACHE_KEY_AGENDA);
+        if (cached) {
+          backendRecords = cached;
+          renderAll();
+          renderizarCheckboxesCategorias();
+          return;
+        }
+      }
+      const { data, error } = await supabaseClient
+        .from('registros_agenda')
+        .select('id, title, description, area, location, date, time, status, priority')
+        .or('status.is.null,status.neq.Completado');
       if (!error && data) {
         backendRecords = data;
+        guardarCache(CACHE_KEY_AGENDA, data);
         renderAll();
         renderizarCheckboxesCategorias();
       } else {
@@ -724,10 +765,22 @@
       }
     }
 
-    async function cargarPendientesSupabase() {
-      const { data, error } = await supabaseClient.from('registros_pendientes').select('*');
+    async function cargarPendientesSupabase(forzar = false) {
+      if (!forzar) {
+        const cached = leerCache(CACHE_KEY_PENDIENTES);
+        if (cached) {
+          backendPendientes = cached;
+          renderPendientes();
+          return;
+        }
+      }
+      const { data, error } = await supabaseClient
+        .from('registros_pendientes')
+        .select('id, texto, completado')
+        .or('completado.is.null,completado.eq.false');
       if (!error && data) {
         backendPendientes = data;
+        guardarCache(CACHE_KEY_PENDIENTES, data);
         renderPendientes();
       } else {
         console.error("Error cargando pendientes:", error);
@@ -796,8 +849,8 @@
         badge.style.setProperty("background-color", col.bg, "important");
         badge.style.setProperty("color", col.text, "important");
         badge.style.setProperty("border", `1px solid ${col.bar}`, "important");
-        badge.style.setProperty("padding", "6px 10px", "important");
-        badge.style.setProperty("font-size", "11.5px", "important");
+        badge.style.setProperty("padding", "5px 9px", "important");
+        badge.style.setProperty("font-size", "11px", "important");
         badge.textContent = org;
         box.appendChild(badge);
       });

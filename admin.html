@@ -12,18 +12,34 @@
       white-space: pre-wrap !important;
       word-break: break-word;
     }
+
+    #login-overlay {
+      background-color: #071626;
+    }
+
+    #login-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
   </style>
 </head>
 <body class="bg-slate-100 font-['DM_Sans'] text-slate-800 p-4 sm:p-8">
 
   <!-- MODAL DE LOGIN CON CONTRASEÑA -->
-  <div id="login-overlay" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+  <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <img id="login-bg-img" src="./bandera-rn.jpg" alt="Bandera de Río Negro" class="select-none opacity-90">
+    </div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#071626]/55 via-[#0c2d4d]/40 to-[#071626]/65"></div>
+
+    <div class="relative z-10 bg-white/95 backdrop-blur-md rounded-2xl p-6 sm:p-7 w-full max-w-md shadow-2xl border border-white/60">
+      <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full mb-2">Ministerio de Gobierno y Trabajo · RN</span>
       <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
-      <p class="text-xs text-slate-500 mt-1 mb-4">Ingresá la clave de gestión para cargar o editar la agenda.</p>
-      <input id="pass-input" type="password" placeholder="Clave de acceso" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-      <button id="login-btn" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition">Ingresar al Panel</button>
-      <p id="login-msg" class="text-xs text-red-600 mt-2 text-center hidden">Clave incorrecta.</p>
+      <p class="text-xs text-slate-600 mt-1 mb-4">Ingresá la clave de gestión para cargar o editar la agenda.</p>
+      <input id="pass-input" type="password" placeholder="Clave de acceso" class="w-full border border-slate-300 rounded-xl p-3 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+      <button id="login-btn" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">Ingresar al Panel</button>
+      <p id="login-msg" class="text-xs text-red-600 font-medium mt-2 text-center hidden">Clave incorrecta.</p>
     </div>
   </div>
 
@@ -63,7 +79,20 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Categoría / Organismo</label>
-            <input id="area" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm" placeholder="Ej: Veteranos de Malvinas">
+            <input id="area" list="areas-agenda" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm" placeholder="Ej: Veteranos de Malvinas">
+            <datalist id="areas-agenda">
+              <option value="IGPJ">
+              <option value="Registro Civil Movil">
+              <option value="RPI">
+              <option value="Secretaría de Gobierno">
+              <option value="Aniversarios de Municipios">
+              <option value="Aniversarios Comisiones de Fomento">
+              <option value="Escribanía de Gobierno">
+              <option value="Comisiones de Fomento">
+              <option value="Municipios">
+              <option value="Gobierno y Asuntos Electorales">
+              <option value="Veteranos de Malvinas">
+            </datalist>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Localidad</label>
@@ -106,25 +135,24 @@
 
   <script>
     const CLAVE_ADMIN = "rn2026";
+    const CACHE_KEY_AGENDA = 'agenda_rn_registros_v2';
+    const CACHE_KEY_PENDIENTES = 'agenda_rn_pendientes_v2';
+    const COLUMNAS_AGENDA = 'id,date,title,area,location,time,description,status,priority';
+    const COLUMNAS_PENDIENTES = 'id,texto,completado';
+
     const SUPABASE_URL = 'https://wyvxnzklfvhhzphubjik.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Y8F-G_AnbvTRT7Z46vNoBQ_2TioQnLq';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const coloresOrganismos = {
-  "IGPJ": { bg: "#e0f2fe", text: "#0369a1", bar: "#0284c7" },
-  "Registro Civil Movil": { bg: "#ccfbf1", text: "#0f766e", bar: "#14b8a6" },
-  "RPI": { bg: "#ffedd5", text: "#c2410c", bar: "#ea580c" },
-  "Secretaría de Gobierno": { bg: "#f1f5f9", text: "#334155", bar: "#64748b" },
-  "Aniversarios": { bg: "#fce7f3", text: "#be185d", bar: "#db2777" },
-  "Escribanía de Gobierno": { bg: "#f3e8ff", text: "#6b21a8", bar: "#9333ea" },
-  "Comisiones de Fomento": { bg: "#fef3c7", text: "#92400e", bar: "#d97706" },
-  "Municipios": { bg: "#dcfce7", text: "#166534", bar: "#16a34a" },
-  "Gobierno y Asuntos Electorales": { bg: "#e0e7ff", text: "#3730a3", bar: "#4f46e5" },
-  "Veteranos de Malvinas": { bg: "#ecf3e6", text: "#3b5219", bar: "#556b2f" } // Verde Militar / Oliva
-    };
-
-    const $=id=>document.getElementById(id);
+    const $ = id => document.getElementById(id);
     let records = [], pendientes = [];
+
+    function invalidarCacheAgenda() {
+      try {
+        localStorage.removeItem(CACHE_KEY_AGENDA);
+        localStorage.removeItem(CACHE_KEY_PENDIENTES);
+      } catch (e) {}
+    }
 
     $("login-btn").onclick = () => {
       if ($("pass-input").value === CLAVE_ADMIN) {
@@ -136,11 +164,24 @@
       }
     };
 
-    async function cargarTodo() {
-      const { data: recs } = await supabaseClient.from('registros_agenda').select('*');
-      if (recs) records = recs;
+    $("pass-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") $("login-btn").click();
+    });
 
-      const { data: pends } = await supabaseClient.from('registros_pendientes').select('*');
+    async function cargarTodo() {
+      const [{ data: recs }, { data: pends }] = await Promise.all([
+        supabaseClient
+          .from('registros_agenda')
+          .select(COLUMNAS_AGENDA)
+          .order('date', { ascending: false })
+          .limit(300),
+        supabaseClient
+          .from('registros_pendientes')
+          .select(COLUMNAS_PENDIENTES)
+          .order('id', { ascending: false })
+      ]);
+
+      if (recs) records = recs;
       if (pends) pendientes = pends;
 
       renderRegistros();
@@ -150,7 +191,7 @@
     function renderRegistros() {
       const box = $("records-list");
       box.innerHTML = "";
-      records.sort((a,b)=> (b.date||"").localeCompare(a.date||"")).forEach(r => {
+      records.sort((a, b) => (b.date || "").localeCompare(a.date || "")).forEach(r => {
         const div = document.createElement("div");
         div.className = "py-3 flex items-start justify-between gap-4";
         div.innerHTML = `
@@ -166,8 +207,8 @@
         `;
         div.querySelector(".btn-edit").onclick = () => {
           $("record-id").value = r.id;
-          $("start-date").value = (r.date||"").split("|")[0];
-          $("end-date").value = (r.date||"").split("|")[1] || "";
+          $("start-date").value = (r.date || "").split("|")[0];
+          $("end-date").value = (r.date || "").split("|")[1] || "";
           $("record-title").value = r.title;
           $("area").value = r.area;
           $("location").value = r.location || "";
@@ -179,6 +220,7 @@
         div.querySelector(".btn-del").onclick = async () => {
           if (confirm("¿Eliminar este registro?")) {
             await supabaseClient.from('registros_agenda').delete().eq('id', r.id);
+            invalidarCacheAgenda();
             cargarTodo();
           }
         };
@@ -194,21 +236,26 @@
         div.className = "flex items-start gap-3 border border-slate-200 p-2.5 rounded-xl bg-slate-50";
         div.innerHTML = `
           <input type="checkbox" ${p.completado ? 'checked' : ''} class="chk mt-1.5 h-4 w-4 text-emerald-600 rounded">
-          <textarea class="txt w-full bg-transparent text-sm outline-none resize-y min-h-[40px] preserve-format">${p.texto||''}</textarea>
+          <textarea class="txt w-full bg-transparent text-sm outline-none resize-y min-h-[40px] preserve-format">${p.texto || ''}</textarea>
           <button class="btn-del text-xs font-bold text-red-600 hover:text-red-800 px-2 mt-1">Borrar</button>
         `;
         const txt = div.querySelector(".txt");
         txt.onblur = async () => {
-          p.texto = txt.value.trim();
+          const nuevoTexto = txt.value.trim();
+          if (nuevoTexto === (p.texto || "")) return;
+          p.texto = nuevoTexto;
           await supabaseClient.from('registros_pendientes').upsert(p);
+          invalidarCacheAgenda();
         };
         const chk = div.querySelector(".chk");
         chk.onchange = async () => {
           p.completado = chk.checked;
           await supabaseClient.from('registros_pendientes').upsert(p);
+          invalidarCacheAgenda();
         };
         div.querySelector(".btn-del").onclick = async () => {
           await supabaseClient.from('registros_pendientes').delete().eq('id', p.id);
+          invalidarCacheAgenda();
           cargarTodo();
         };
         box.appendChild(div);
@@ -234,6 +281,7 @@
       };
 
       await supabaseClient.from('registros_agenda').upsert(item);
+      invalidarCacheAgenda();
       $("record-form").reset();
       $("record-id").value = "";
       $("cancel-edit").classList.add("hidden");
@@ -243,6 +291,7 @@
     $("add-pending-btn").onclick = async () => {
       const p = { id: String(Date.now()), texto: "Nuevo pendiente", completado: false };
       await supabaseClient.from('registros_pendientes').upsert(p);
+      invalidarCacheAgenda();
       cargarTodo();
     };
 
@@ -254,3 +303,6 @@
   </script>
 </body>
 </html>
+```[cite: 16]
+
+Con esto ya tenés los cuatro archivos (`index.html` y `admin.html` de Pedidos de Informe + `index.html` y `admin.html` de Agenda Ministerial) con caché persistente, consultas filtradas por fecha y sin descarga de columnas sobrantes, por lo que el egresso de Supabase va a caer en picada.

@@ -315,7 +315,12 @@
         <h1 id="header-title" class="canva-text serif max-w-3xl font-bold leading-tight text-white drop-shadow-sm" style="font-size: 30px;">Agenda Ministerial</h1>
        </div>
       </div>
-      <span id="header-badge" class="canva-tag w-fit rounded-full px-4 py-2 text-sm font-bold shadow-sm bg-slate-900 text-white">2026</span>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-refresh-agenda" type="button" title="Sincronizar últimos cambios desde Supabase" class="flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white px-3.5 py-2 text-xs font-bold text-slate-900 shadow-sm transition">
+          <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i> Actualizar
+        </button>
+        <span id="header-badge" class="canva-tag w-fit rounded-full px-4 py-2 text-sm font-bold shadow-sm bg-slate-900 text-white">2026</span>
+      </div>
      </div>
     </div>
    </header>
@@ -716,17 +721,19 @@
       return p.end >= hoyIso;
     };
 
-    const CACHE_KEY_AGENDA = 'agenda_rn_registros_v1';
-    const CACHE_KEY_PENDIENTES = 'agenda_rn_pendientes_v1';
-    const CACHE_TTL_MS = 5 * 60 * 1000;
+    // OPTIMIZACIÓN DE EGRESS: Caché persistente en localStorage (10 min) + filtrado de fechas pasadas en servidor
+    const CACHE_KEY_AGENDA = 'agenda_rn_registros_v2';
+    const CACHE_KEY_PENDIENTES = 'agenda_rn_pendientes_v2';
+    const CACHE_TTL_MS = 10 * 60 * 1000;
 
     function leerCache(key) {
       try {
-        const raw = sessionStorage.getItem(key);
+        const raw = localStorage.getItem(key);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.data)) return null;
         if (Date.now() - parsed.ts > CACHE_TTL_MS) {
-          sessionStorage.removeItem(key);
+          localStorage.removeItem(key);
           return null;
         }
         return parsed.data;
@@ -737,7 +744,7 @@
 
     function guardarCache(key, data) {
       try {
-        sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+        localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
       } catch (e) {}
     }
 
@@ -751,10 +758,12 @@
           return;
         }
       }
+      const hoyIso = iso(new Date());
       const { data, error } = await supabaseClient
         .from('registros_agenda')
         .select('id, title, description, area, location, date, time, status, priority')
-        .or('status.is.null,status.neq.Completado');
+        .or('status.is.null,status.neq.Completado')
+        .gte('date', hoyIso);
       if (!error && data) {
         backendRecords = data;
         guardarCache(CACHE_KEY_AGENDA, data);
@@ -1412,9 +1421,19 @@
       if(inputEnd) inputEnd.value = semanaStr;
 
       await Promise.all([
-        cargarDesdeSupabase(),
-        cargarPendientesSupabase()
+        cargarDesdeSupabase(false),
+        cargarPendientesSupabase(false)
       ]);
+
+      $("btn-refresh-agenda").onclick = async () => {
+        const btn = $("btn-refresh-agenda");
+        btn.disabled = true;
+        await Promise.all([
+          cargarDesdeSupabase(true),
+          cargarPendientesSupabase(true)
+        ]);
+        btn.disabled = false;
+      };
 
       $("btn-exportar-doc-custom").onclick = descargarWordPersonalizado;
 
